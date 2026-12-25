@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6f8">
+<title>Ball Balance Control Studio</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#20232a;--muted:#78808c;--line:#e7e9ee;--orange:#e87932;--green:#15966a;--red:#d34d4d;--blue:#3478d4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1380px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#fff0e5;color:var(--orange);display:grid;place-items:center;font-size:24px;font-weight:900}.eyebrow{font-size:10px;letter-spacing:.13em;color:var(--muted);font-weight:800}.title{font-size:23px;font-weight:850;letter-spacing:-.04em}.sub,.hint{color:var(--muted);font-size:12px}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}.btn.danger{background:#fff1f1;color:#b73838;border-color:#f3d2d2}.btn:disabled{opacity:.45;cursor:not-allowed}.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:#aab0bb}.dot.on{background:var(--green);box-shadow:0 0 0 4px #15966a18}.pill{padding:5px 9px;border-radius:99px;background:#f0f2f5;color:#69717e;font-size:11px;font-weight:800}.pill.live{background:#e7f7f0;color:#138257}.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.9fr);gap:15px;align-items:start}.stack{display:grid;gap:15px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 28px #202b3d0a;min-width:0}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.card h2{font-size:14px;margin:0;font-weight:850}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fcfcfd}.metric .num{font-size:25px;font-weight:850;direction:ltr;text-align:right;white-space:nowrap}.unit{font-size:12px;color:var(--muted);font-weight:500}.chartbox{height:270px}canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-left:6px;border-radius:4px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:13px 0}.fieldtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;font-weight:750}.fieldtop output{direction:ltr;color:#555;font-weight:750;font-variant-numeric:tabular-nums}.pair{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px;align-items:center}input[type=range]{width:100%;accent-color:var(--orange);direction:ltr}input[type=number],select{width:100%;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;color:var(--ink);font:inherit;direction:ltr;text-align:left}input[type=checkbox]{width:17px;height:17px;accent-color:var(--orange)}.toggle{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;margin:9px 0}.toggle label{font-weight:750;cursor:pointer}.toggle small{display:block;color:var(--muted);font-weight:400}.control label{display:block;font-weight:750;margin-bottom:6px}.hint{line-height:1.55}.feedback{padding:11px 12px;border-radius:10px;background:#f7f8fa;color:#59616d;font-size:12px;min-height:42px;margin-top:12px;white-space:pre-wrap}.feedback.error{background:#fff1f1;color:#a52e2e}.feedback.good{background:#eaf8f1;color:#13734e}.presetRow{display:flex;gap:7px;flex-wrap:wrap}.preset{border:1px solid var(--line);border-radius:99px;padding:7px 11px;background:white;font-size:12px;font-weight:750;cursor:pointer}.preset.active{border-color:#efb48d;background:#fff5ee;color:#a94f1a}details summary{cursor:pointer;font-weight:850;list-style:none;display:flex;justify-content:space-between}details summary::-webkit-details-marker{display:none}details summary:after{content:"＋";color:var(--muted)}details[open] summary:after{content:"−"}.sectionNote{padding:10px 12px;background:#f8f9fb;border-radius:10px;color:#68717d;font-size:11px;margin-top:12px}.footer{padding:18px 2px;color:var(--muted);font-size:11px}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e8793255;outline-offset:2px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}}@media(max-width:560px){.wrap{padding:12px}.card{padding:14px}.title{font-size:20px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px}.metric .num{font-size:21px}.pair{grid-template-columns:minmax(0,1fr) 76px}.chartbox{height:230px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">↗</div><div><div class="eyebrow">ROBOTICS · USB SERIAL</div><div class="title">Ball Balance Control Studio</div><div class="sub">בקרת PID בזמן אמת · ESP32 · גרסה 3</div></div></div>
+ <div class="actions"><div class="status"><span class="dot" id="dot"></span><span id="connection">לא מחובר</span></div><span class="pill" id="liveTag">ממתין לחיבור</span><button class="btn primary" id="connect">התחברות USB</button><button class="btn" id="disconnect" disabled>ניתוק</button></div>
+</header>
+<div class="layout">
+<main class="stack">
+ <section class="card">
+  <div class="cardhead"><div><h2>נתונים בזמן אמת</h2><div class="sub">המדידות האחרונות מהבקר</div></div><span class="pill" id="sensorPill">ממתין לחיישן</span></div>
+  <div class="metrics">
+   <div class="metric"><div class="sub">מיקום הכדור</div><div class="num" id="distance">— <span class="unit">ס״מ</span></div></div>
+   <div class="metric"><div class="sub">מיקום רצוי</div><div class="num" id="targetMetric">— <span class="unit">ס״מ</span></div></div>
+   <div class="metric"><div class="sub">זווית סרוו</div><div class="num" id="angle">—<span class="unit">°</span></div></div>
+   <div class="metric"><div class="sub">שגיאה</div><div class="num" id="error">— <span class="unit">ס״מ</span></div></div>
+  </div>
+ </section>
+ <section class="card">
+  <div class="cardhead"><div><h2>גרף מרחק</h2><div class="sub">מיקום הכדור לעומת היעד</div></div><div class="actions"><button class="btn" id="downloadChart">PNG</button><button class="btn" id="clearChart">ניקוי</button></div></div>
+  <div class="chartbox"><canvas id="chart"></canvas></div>
+  <div class="legend"><span><i class="key" style="background:#e87932"></i>מיקום נוכחי</span><span><i class="key" style="background:#3478d4"></i>מיקום רצוי</span></div>
+ </section>
+ <section class="card">
+  <div class="cardhead"><div><h2>מצב עבודה</h2><div class="sub">הבקרה עצמה רצה על ה-ESP32</div></div><span class="pill" id="modePill">מושהה</span></div>
+  <div class="toggle"><input type="checkbox" id="pidEnabled"><label for="pidEnabled">הפעלת PID<small>יש להפעיל רק אחרי שחיישן המרחק תקין ובדיקת כיוון הסרוו הושלמה</small></label></div>
+  <div class="toggle"><input type="checkbox" id="manualMode"><label for="manualMode">מצב ידני<small>מכבה PID ומאפשר לשלוח זווית ישירות לסרוו</small></label></div>
+  <div class="field"><div class="fieldtop"><label for="manualAngle">זווית סרוו ידנית</label><output id="manualAngleOut">81°</output></div><div class="pair"><input type="range" id="manualAngle" min="0" max="180" value="81"><input type="number" id="manualAngleNum" min="0" max="180" value="81"></div></div>
+  <div class="actions"><button class="btn primary" id="applyServo" disabled>שלח זווית לסרוו</button><button class="btn" id="apply" disabled>החל את כל ההגדרות</button><button class="btn primary" id="calibrate" disabled>כיול אוטומטי</button><button class="btn danger" id="stop" disabled>עצירה בטוחה</button></div>
+  <div class="feedback" id="feedback">לחץ על התחברות USB כדי לבחור את ה-ESP32. צריך Chrome או Edge במחשב.</div>
+  <pre class="hint" id="calLog" dir="ltr" style="margin:8px 0 0;white-space:pre-wrap"></pre>
+ </section>
+ <section class="card">
+  <div class="cardhead"><div><h2>PID Tuning</h2><div class="sub">כוונון תגובת הבקר</div></div></div>
+  <div class="presetRow"><button class="preset" data-preset="gentle">עדין</button><button class="preset active" data-preset="balanced">מאוזן</button><button class="preset" data-preset="responsive">מהיר</button></div>
+  <div class="field"><div class="fieldtop"><label for="setpoint">מיקום רצוי (Setpoint)</label><output id="setpointOut">20.0 ס״מ</output></div><div class="pair"><input type="range" id="setpoint" min="2" max="200" step=".5" value="20"><input type="number" id="setpointNum" min="2" max="200" step=".5" value="20"></div></div>
+  <div class="field"><div class="fieldtop"><label for="kp">Kp</label><output id="kpOut">0.80</output></div><div class="pair"><input type="range" id="kp" min="0" max="50" step=".01" value=".8"><input type="number" id="kpNum" min="0" max="50" step=".01" value=".8"></div></div>
+  <div class="field"><div class="fieldtop"><label for="ki">Ki</label><output id="kiOut">0.000</output></div><div class="pair"><input type="range" id="ki" min="0" max="10" step=".001" value="0"><input type="number" id="kiNum" min="0" max="10" step=".001" value="0"></div></div>
+  <div class="field"><div class="fieldtop"><label for="kd">Kd</label><output id="kdOut">0.500</output></div><div class="pair"><input type="range" id="kd" min="0" max="20" step=".01" value=".5"><input type="number" id="kdNum" min="0" max="20" step=".01" value=".5"></div></div>
+  <div class="toggle"><input type="checkbox" id="invert"><label for="invert">הפוך כיוון תיקון<small>סמן רק אם נבדק שהתגובה בכיוון ההפוך</small></label></div>
+ </section>
+</main>
+<aside class="stack">
+ <section class="card">
+  <div class="cardhead"><div><h2>חיבור Serial</h2><div class="sub">USB ישירות מהמחשב לבקר</div></div><span class="pill">Web Serial</span></div>
+  <div class="field"><div class="control"><label for="baud">Baud Rate</label><select id="baud"><option>115200</option><option>230400</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option></select></div></div>
+  <div class="sub" id="portName">לא נבחר התקן</div>
+  <div class="sectionNote">החלון לבחירת USB נפתח ישירות בלחיצה על הכפתור העליון. סגור את ה-Serial Monitor של PlatformIO לפני החיבור. האתר צריך להיפתח ב-localhost או HTTPS.</div>
+ </section>
+ <section class="card">
+  <details open><summary>פיני GPIO</summary>
+   <div class="grid2" style="margin-top:14px">
+    <div class="control"><label for="trigPin">TRIG · GPIO</label><input type="number" id="trigPin" disabled value="5"></div>
+    <div class="control"><label for="echoPin">ECHO · GPIO</label><input type="number" id="echoPin" disabled value="18"></div>
+    <div class="control"><label for="servoPin">Servo · GPIO</label><input type="number" id="servoPin" disabled value="33"></div>
+   </div>
+   <p class="hint">הפינים קבועים בקוד (src/main.cpp) ומוצגים כאן לחיווט בלבד. הם מיועדים ל-ESP32 הקלאסי. ECHO של HC-SR04 הוא 5V וחייב מחלק מתח ל-3.3V לפני GPIO של ESP32.</p>
+  </details>
+ </section>
+ <section class="card">
+  <details open><summary>הגדרות סרוו</summary>
+   <div class="field"><div class="fieldtop"><label for="servoCenter">זווית מרכז</label><output id="servoCenterOut">81°</output></div><div class="pair"><input type="range" id="servoCenter" min="0" max="180" value="81"><input type="number" id="servoCenterNum" min="0" max="180" value="81"></div></div>
+   <div class="grid2"><div class="control"><label for="servoMin">גבול תחתון</label><input type="number" id="servoMin" min="0" max="179" value="60"></div><div class="control"><label for="servoMax">גבול עליון</label><input type="number" id="servoMax" min="1" max="180" value="120"></div></div>
+   <div class="field"><div class="fieldtop"><label for="maxDeviation">סטייה מקסימלית מהמרכז</label><output id="maxDeviationOut">8°</output></div><div class="pair"><input type="range" id="maxDeviation" min="1" max="45" value="8"><input type="number" id="maxDeviationNum" min="1" max="45" value="8"></div></div>
+  </details>
+ </section>
+ <section class="card">
+  <details><summary>חיישן וסינון</summary>
+   <div class="grid2" style="margin-top:14px"><div class="control"><label for="minDistance">מרחק מינימלי (ס״מ)</label><input type="number" id="minDistance" min="2" max="80" value="3"></div><div class="control"><label for="maxDistance">מרחק מקסימלי (ס״מ)</label><input type="number" id="maxDistance" min="4" max="200" value="150"></div></div>
+   <div class="field"><div class="fieldtop"><label for="distanceOffset">Offset מרחק</label><output id="distanceOffsetOut">0.0 ס״מ</output></div><div class="pair"><input type="range" id="distanceOffset" min="-30" max="30" step=".1" value="0"><input type="number" id="distanceOffsetNum" min="-30" max="30" step=".1" value="0"></div></div>
+   <div class="field"><div class="fieldtop"><label for="distanceScale">מקדם כיול</label><output id="distanceScaleOut">1.000</output></div><div class="pair"><input type="range" id="distanceScale" min=".5" max="1.5" step=".005" value="1"><input type="number" id="distanceScaleNum" min=".5" max="1.5" step=".005" value="1"></div></div>
+   <div class="grid2"><div class="control"><label for="measurementInterval">מרווח מדידה (ms)</label><input type="number" id="measurementInterval" min="25" max="1000" value="40"></div><div class="control"><label for="averageWindow">חלון חציון (דגימות)</label><input type="number" id="averageWindow" min="1" max="9" value="3"></div></div>
+   <div class="field"><div class="fieldtop"><label for="filterAlpha">סינון EMA</label><output id="filterAlphaOut">0.30</output></div><div class="pair"><input type="range" id="filterAlpha" min=".05" max="1" step=".01" value=".6"><input type="number" id="filterAlphaNum" min=".05" max="1" step=".01" value=".6"></div></div>
+  </details>
+ </section>
+ <section class="card">
+  <details><summary>תזמון ובקרה מתקדמת</summary>
+   <div class="field"><div class="fieldtop"><label for="integralLimit">Anti-windup</label><output id="integralLimitOut">50</output></div><div class="pair"><input type="range" id="integralLimit" min="0" max="300" value="50"><input type="number" id="integralLimitNum" min="0" max="300" value="50"></div></div>
+   <div class="field"><div class="fieldtop"><label for="derivativeAlpha">סינון נגזרת</label><output id="derivativeAlphaOut">0.350</output></div><div class="pair"><input type="range" id="derivativeAlpha" min=".05" max="1" step=".01" value=".5"><input type="number" id="derivativeAlphaNum" min=".05" max="1" step=".01" value=".5"></div></div>
+  </details>
+ </section>
+ <section class="card">
+  <h2>ייצוא ושמירה</h2>
+  <div class="actions" style="margin-top:12px"><button class="btn primary" id="saveConfig" disabled>שמירה בזיכרון הבקר</button><button class="btn" id="downloadConfig">ייצוא הגדרות JSON</button><button class="btn" id="downloadCsv">ייצוא CSV</button><button class="btn" id="defaults">ברירות מחדל</button></div>
+ </section>
+</aside>
+</div>
+<div class="footer">Ball Balance Control Studio · USB Serial · החיבור נעשה ישירות מהמחשב ל-ESP32. אין צורך בשרת backend.</div>
+</div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let inputDone=null, port=null, reader=null, writer=null, reading=false, rxBuffer='', history=[];
+const MAX_POINTS=300;
+const fields=['setpoint','kp','ki','kd','maxDeviation','servoCenter','servoMin','servoMax','manualAngle','distanceOffset','distanceScale','filterAlpha','integralLimit','derivativeAlpha','minDistance','maxDistance','measurementInterval','averageWindow'];
+const presets={gentle:{kp:.45,ki:0,kd:.4},balanced:{kp:.8,ki:0,kd:.5},responsive:{kp:1.3,ki:0,kd:.7}};
+const defaults={setpoint:20,kp:.8,ki:0,kd:.5,maxDeviation:8,servoCenter:81,servoMin:60,servoMax:120,manualAngle:81,distanceOffset:0,distanceScale:1,filterAlpha:.6,integralLimit:50,derivativeAlpha:.5,minDistance:3,maxDistance:150,measurementInterval:40,averageWindow:3};
+function say(message,type=''){const el=$('feedback');el.textContent=message;el.className='feedback '+type}
+function status(connected,message){$('dot').classList.toggle('on',connected);$('connection').textContent=message;$('liveTag').textContent=connected?'מחובר':'ממתין לחיבור';$('liveTag').classList.toggle('live',connected);$('connect').disabled=connected;$('disconnect').disabled=!connected;$('apply').disabled=!connected;$('applyServo').disabled=!connected;$('stop').disabled=!connected;$('saveConfig').disabled=!connected;$('calibrate').disabled=!connected}
+function formatValue(id,v){const n=Number(v);if(!Number.isFinite(n))return '—';if(id==='setpoint'||id==='distanceOffset')return n.toFixed(1)+' ס״מ';if(['kp'].includes(id))return n.toFixed(2);if(['ki','kd','filterAlpha','distanceScale','derivativeAlpha'].includes(id))return n.toFixed(3);if(id==='integralLimit')return String(Math.round(n));return Math.round(n)+'°'}
+function setField(id,v){const a=$(id),b=$(id+'Num');if(a)a.value=v;if(b)b.value=v;const out=$(id+'Out');if(out)out.textContent=formatValue(id,v)}
+fields.forEach(id=>{const a=$(id),b=$(id+'Num');if(!a||!b)return;const sync=(src,dst)=>{dst.value=src.value;const out=$(id+'Out');if(out)out.textContent=formatValue(id,src.value)};a.addEventListener('input',()=>sync(a,b));b.addEventListener('input',()=>sync(b,a));setField(id,a.value)});
+function getConfig(){const c={};fields.forEach(k=>c[k]=Number($(k+'Num')?.value ?? $(k)?.value));Object.assign(c,{invert:$('invert').checked,pidEnabled:$('pidEnabled').checked,manualMode:$('manualMode').checked});return c}
+function validConfig(c){const servoLow=Math.min(c.servoMin,c.servoMax),servoHigh=Math.max(c.servoMin,c.servoMax);if(c.servoMin===c.servoMax||c.servoCenter<servoLow||c.servoCenter>servoHigh)return 'זווית המרכז חייבת להיות בין שני גבולות הסרוו, והגבולות לא יכולים להיות זהים.';if(c.manualAngle<servoLow||c.manualAngle>servoHigh)return 'הזווית הידנית מחוץ לטווח הסרוו.';if(c.minDistance>=c.maxDistance)return 'המרחק המינימלי חייב להיות קטן מהמקסימלי.';if(!Number.isInteger(c.measurementInterval)||c.measurementInterval<25||c.measurementInterval>1000)return 'מרווח המדידה חייב להיות 25–1000ms.';if(!Number.isInteger(c.averageWindow)||c.averageWindow<1||c.averageWindow>9)return 'חלון החציון חייב להיות 1–9.';return ''}
+async function connect(){if(!('serial' in navigator)){say('Web Serial לא נתמך. פתח את האתר ב-Chrome או Edge במחשב.','error');return}if(!window.isSecureContext){say('האתר חייב להיפתח דרך HTTPS או localhost.','error');return}
+ try{
+  // requestPort is called immediately from the real button click, preserving browser user activation.
+  const selected=await navigator.serial.requestPort();
+  port=selected;
+  await port.open({baudRate:Number($('baud').value)});
+  const decoder=new TextDecoderStream();
+  inputDone=port.readable.pipeTo(decoder.writable).catch(()=>{});
+  rxBuffer='';
+  reader=decoder.readable.getReader();
+  writer=port.writable.getWriter();
+  reading=true;
+  const info=port.getInfo?.()||{};
+  $('portName').textContent='התקן מחובר'+(info.usbVendorId?' · USB VID '+info.usbVendorId.toString(16):'');
+  status(true,'מחובר');
+  say('החיבור נפתח בהצלחה. ממתין לטלמטריה מה-ESP32…','good');
+  readLoop();
+  await sendLine({type:'get'});
+ }catch(e){if(port)await disconnect();status(false,'לא מחובר');if(e.name==='NotFoundError')say('לא נבחר התקן USB.','');else say('החיבור נכשל: '+e.name+' — '+e.message,'error')}
+}
+async function readLoop(){try{while(reading&&reader){const {value,done}=await reader.read();if(done)break;if(value){rxBuffer+=value;const lines=rxBuffer.split(/\r?\n/);rxBuffer=lines.pop()||'';for(const line of lines){const trimmed=line.trim();if(!trimmed)continue;try{const d=JSON.parse(trimmed);handleMessage(d)}catch(e){console.debug('Serial line ignored:',trimmed)}}}}}catch(e){if(reading)say('שגיאת קריאה מה-Serial: '+e.message,'error')}finally{if(reading)disconnect()}}
+function loadConfig(d){fields.forEach(k=>{if(d[k]===undefined)return;if($(k+'Num'))setField(k,d[k]);else $(k).value=d[k]});$('invert').checked=!!d.invert;$('pidEnabled').checked=!!d.pidEnabled;$('manualMode').checked=!!d.manualMode;document.querySelectorAll('[data-preset]').forEach(x=>{const p=presets[x.dataset.preset];x.classList.toggle('active',Object.keys(p).every(k=>Math.abs(p[k]-d[k])<1e-3))})}
+function handleMessage(d){if(d.type==='calwindow'){$('calLog').textContent+=`#${d.n} ${d.ok?'OK ':'BAD'} rms=${d.rms} gain=${d.gain} level=${d.level} delay=${d.delay} ends=${d.near}-${d.far}\n`;return}if(d.type==='config'){loadConfig(d);say('ההגדרות נטענו מהבקר.','good');return}if(d.ready===true){say('ה-ESP32 מוכן. ממתין למדידות…','good');return}if(d.type==='status'){say(d.message||'הבקר מוכן','good');return}if(d.type==='ack'){say(d.ok?({saved:'ההגדרות נשמרו בבקר ויישארו גם אחרי ניתוק.',stopped:'הבקר נעצר והסרוו במרכז.',calibrating:'מכייל… בדרך כלל כחצי דקה, לכל היותר 75 שניות. לא לגעת בכדור ובמסילה. אפשר לעצור עם "עצירה בטוחה".',cal_partial:'הכיול הסתיים עם פחות מדידות מהרצוי, וה-PID פועל. בדוק שהכדור יציב לפני שמירה, או כייל שוב.',calibrated:'הכיול הצליח וה-PID פועל. אם היעד היה מחוץ למסילה, הוא הוזז לאמצע. אם הכדור יציב, לחץ "שמירה בזיכרון הבקר".'}[d.message]||'הבקר אישר את ההגדרות.'):({cal_no_ball:'הכיול נכשל: החיישן לא רואה את הכדור.',cal_no_motion:'הכיול נכשל: הכדור לא זז לשני הכיוונים. בדוק שהסרוו מזיז את המסילה, או הגדל את הסטייה המקסימלית.',cal_no_fit:'הכיול נכשל: התנועה לא עקבית. ודא שהכדור מתגלגל חופשי. שלח את יומן הכיול שמופיע למטה.'}[d.message]||'הבקר דחה את הפקודה: '+(d.message||'')),d.ok?'good':'error');return}if(d.distance!==undefined||d.type==='telemetry')updateTelemetry(d)}
+async function sendLine(command){if(!writer)throw new Error('אין חיבור USB פעיל');await writer.write(new TextEncoder().encode(JSON.stringify(command)+'\n'))}
+async function sendConfig(config=getConfig()){
+ if(!writer){say('אין חיבור USB פעיל.','error');return false}
+ const issue=validConfig(config);if(issue){say(issue,'error');return false}
+ try{
+  // One complete configuration packet. The matching firmware parses these fields.
+  await sendLine({
+   type:'config',
+   setpoint:config.setpoint,
+   kp:config.kp, ki:config.ki, kd:config.kd,
+   servoCenter:config.servoCenter,
+   servoMin:config.servoMin, servoMax:config.servoMax,
+   maxDeviation:config.maxDeviation,
+   invert:config.invert,
+   measurementInterval:config.measurementInterval,
+   integralLimit:config.integralLimit,
+   derivativeAlpha:config.derivativeAlpha,
+   minDistance:config.minDistance,
+   maxDistance:config.maxDistance,
+   distanceOffset:config.distanceOffset,
+   distanceScale:config.distanceScale,
+   filterAlpha:config.filterAlpha,
+   averageWindow:config.averageWindow,
+   pidEnabled:config.pidEnabled,
+   manualMode:config.manualMode,
+   manualAngle:config.manualAngle
+  });
+  say('כל ההגדרות נשלחו לבקר: Kp '+config.kp+', Ki '+config.ki+', Kd '+config.kd+'.','good');
+  return true;
+ }catch(e){say('שליחת ההגדרות נכשלה: '+e.message,'error');return false}
+}
+async function disconnect(){
+ reading=false;
+ // Each step on its own: after a pulled cable some fail, but the rest must still run.
+ const steps=[async()=>{await reader?.cancel();reader?.releaseLock()},()=>inputDone,()=>writer?.releaseLock(),()=>port?.close()];
+ for(const step of steps){try{await step()}catch(e){console.warn(e)}}
+ reader=writer=port=inputDone=null;
+ status(false,'לא מחובר');$('portName').textContent='לא נבחר התקן';say('ההתקן נותק.');
+}
+$('connect').addEventListener('click',connect);
+$('disconnect').addEventListener('click',disconnect);
+$('apply').addEventListener('click',()=>sendConfig());
+$('applyServo').addEventListener('click',async()=>{const c=getConfig();c.pidEnabled=false;c.manualMode=true;$('pidEnabled').checked=false;$('manualMode').checked=true;if(await sendConfig(c))say('נשלחה פקודת מצב ידני לזווית '+c.manualAngle+'°.','good')});
+$('stop').addEventListener('click',async()=>{$('pidEnabled').checked=false;$('manualMode').checked=false;try{await sendLine({type:'stop'});say('נשלחה עצירה: PID ומצב ידני כבויים, הסרוו חוזר למרכז.','good')}catch(e){say('העצירה לא נשלחה: '+e.message+'. נתק את מתח הסרוו!','error')}});
+$('pidEnabled').addEventListener('change',()=>{if($('pidEnabled').checked)$('manualMode').checked=false;if(writer)sendConfig()});
+$('manualMode').addEventListener('change',()=>{if($('manualMode').checked)$('pidEnabled').checked=false;if(writer)sendConfig()});
+if('serial'in navigator){navigator.serial.addEventListener('disconnect',e=>{if(port===e.target)disconnect()})}else{say('Web Serial אינו זמין בדפדפן זה. השתמש ב-Chrome או Edge.','error');$('connect').disabled=true}
+function updateTelemetry(d){const fmt=(v,n=1)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(n);$('distance').innerHTML=fmt(d.sensorOk?d.distance:null)+' <span class="unit">ס״מ</span>';$('targetMetric').innerHTML=fmt(d.setpoint)+' <span class="unit">ס״מ</span>';$('angle').innerHTML=fmt(d.angle)+'<span class="unit">°</span>';$('error').innerHTML=fmt(d.sensorOk?d.error:null)+' <span class="unit">ס״מ</span>';$('sensorPill').textContent=d.sensorOk?'חיישן תקין':'אין מדידה';$('sensorPill').classList.toggle('live',!!d.sensorOk);$('modePill').textContent=d.calibrating?'מכייל…':d.manualMode?'ידני':d.pidEnabled?'PID פעיל':'מושהה';$('modePill').classList.toggle('live',!!d.manualMode||!!d.pidEnabled||!!d.calibrating);history.push({time:new Date().toISOString(),distance:Number.isFinite(Number(d.distance))&&Number(d.distance)>=0?Number(d.distance):null,target:Number(d.setpoint),angle:Number(d.angle)});if(history.length>MAX_POINTS)history.shift();drawChart()}
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const p=presets[b.dataset.preset];Object.entries(p).forEach(([k,v])=>setField(k,v));document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x===b))}));
+$('defaults').addEventListener('click',()=>{Object.entries(defaults).forEach(([k,v])=>{if($(k+'Num'))setField(k,v);else if($(k))$(k).value=v});$('invert').checked=false;$('pidEnabled').checked=false;$('manualMode').checked=false;document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x.dataset.preset==='balanced'));if(writer)sendConfig();else say('ברירות המחדל נטענו בממשק. לאחר חיבור לחץ על "החל את כל ההגדרות".')});
+function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+
+$('calibrate').addEventListener('click',async()=>{
+ $('pidEnabled').checked=false;$('manualMode').checked=false;
+ // Send the form first: the ball swings around its setpoint, within its servo limits.
+ if(await sendConfig()){$('calLog').textContent='';try{await sendLine({type:'calibrate'})}catch(e){say('הכיול לא התחיל: '+e.message,'error')}}
+});
+$('saveConfig').addEventListener('click',async()=>{
+ // Apply first, keeping the current mode, then store what the controller accepted.
+ if(await sendConfig()){try{await sendLine({type:'save'})}catch(e){say('השמירה נכשלה: '+e.message,'error')}}
+});
+
+$('downloadConfig').addEventListener('click',()=>download('BallBalance_Settings.json',new Blob([JSON.stringify({project:'Ball Balance',createdAt:new Date().toISOString(),baudRate:Number($('baud').value),settings:{...getConfig(),pidEnabled:false,manualMode:false}},null,2)],{type:'application/json'})));
+$('downloadCsv').addEventListener('click',()=>{if(!history.length){say('אין עדיין נתונים לייצוא.','error');return}const rows=['timestamp,distance_cm,setpoint_cm,servo_angle_deg',...history.map(p=>`${p.time},${p.distance??''},${p.target},${p.angle}`)];download('ball-balance-log.csv',new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'}))});
+$('clearChart').addEventListener('click',()=>{history.length=0;drawChart()});
+const canvas=$('chart'),ctx=canvas.getContext('2d');
+function drawChart(){const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);const vals=history.flatMap(p=>[p.distance,p.target]).filter(Number.isFinite);let lo=vals.length?Math.max(0,Math.floor(Math.min(...vals)-4)):0,hi=vals.length?Math.ceil(Math.max(...vals)+4):50;if(hi-lo<10)hi=lo+10;const x=i=>i/Math.max(1,MAX_POINTS-1)*w,y=v=>h-(v-lo)/(hi-lo)*h;ctx.font=`${11*dpr}px system-ui`;ctx.direction='ltr';ctx.textAlign='left';ctx.strokeStyle='#edf0f4';ctx.fillStyle='#89919c';for(let i=0;i<=4;i++){const yy=i*h/4;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();ctx.fillText((hi-(hi-lo)*i/4).toFixed(0),5*dpr,Math.max(11*dpr,yy-4*dpr))}function line(key,color){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.4*dpr;let started=false;history.forEach((p,i)=>{const v=p[key];if(!Number.isFinite(v)){started=false;return}if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))});ctx.stroke()}line('target','#3478d4');line('distance','#e87932')}
+$('downloadChart').addEventListener('click',()=>{if(!history.length){say('אין נתונים בגרף.','error');return}const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='ball-balance-chart.png';a.click()});
+window.addEventListener('resize',drawChart);drawChart();
+</script>
+</body>
+</html>
