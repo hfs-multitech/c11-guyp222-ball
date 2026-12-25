@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 #include <Preferences.h>
+#include <driver/adc.h>
+#include <driver/gpio.h>
 
 #include "AutoCalibrator.h"
 #include "BallController.h"
@@ -11,6 +13,7 @@
 constexpr uint8_t TRIG_PIN = 5;
 constexpr uint8_t ECHO_PIN = 18;  // HC-SR04 ECHO is 5V: use a divider to 3.3V!
 constexpr uint8_t SERVO_PIN = 33;
+constexpr uint8_t JOYSTICK_PIN = 32;  // VRx. Power the joystick from 3.3V, never 5V!
 
 constexpr int SERVO_US_MIN = 500;   // pulse at 0 degrees
 constexpr int SERVO_US_MAX = 2500;  // pulse at 180 degrees
@@ -23,6 +26,8 @@ enum class Mode { Idle, Manual, Pid, Calibrating };
 
 Config cfg;
 Mode mode = Mode::Idle;
+bool bangBang = false;     // in Mode::Pid: use bang-bang instead of the PID
+float bangBangTilt = 3.0f;  // degrees. Both are kept out of Config: never saved
 Servo servo;
 Preferences prefs;
 DistanceFilter distanceFilter;
@@ -36,6 +41,15 @@ float distanceCm = -1;
 bool sensorOk = false;
 uint32_t lastValidUs = 0;
 
+// Joystick wired to the board: used in Mode::Manual when the dashboard asks for it.
+bool joystickOn = false;
+bool joystickFlip = false;
+float joystickRest = 2048;
+float joystickRaw = 2048;
+float joystickStep = 0;  // 0: joystick 1 (map). Above 0: joystick 2, degrees per push
+constexpr float JOYSTICK_MAX_TILT = 20;  // degrees to each side, for both joysticks
+StepJoystick stepJoystick;
+
 // ---------- Servo ----------
 void setServo(float angle) {
   servoAngle = clampf(angle, cfg.servoMin, cfg.servoMax);
@@ -46,8 +60,54 @@ void setServo(float angle) {
 void setMode(Mode next) {
   if (next != mode) pid.reset();
   mode = next;
+  if (mode != Mode::Manual) joystickOn = false;
   if (mode == Mode::Manual) setServo(cfg.manualAngle);
   if (mode == Mode::Idle) setServo(cfg.servoCenter);
+}
+
+// ---------- Joystick ----------
+// Learns the resting position. Returns false if no joystick is connected: a loose
+// wire follows the internal pull resistors, a real joystick hardly moves.
+bool startJoystick() {
+  uint32_t sum = 0;
+  for (int i = 0; i < 32; i++) sum += analogRead(JOYSTICK_PIN);
+  joystickRest = joystickRaw = sum / 32.0f;
+
+  gpio_num_t pin = (gpio_num_t)JOYSTICK_PIN;
+  gpio_pulldown_en(pin);
+  delay(3);
+  int low = adc1_get_raw(ADC1_CHANNEL_4);  // GPIO 32, read without resetting the pulls
+  gpio_pulldown_dis(pin);
+  gpio_pullup_en(pin);
+  delay(3);
+  int high = adc1_get_raw(ADC1_CHANNEL_4);
+  gpio_pullup_dis(pin);
+
+  bool resting = joystickRest > 1000 && joystickRest < 3100;
+  return resting && high - low < 1000;
+}
+
+void updateJoystick() {
+  static uint32_t lastMs = 0;
+  if (!joystickOn || mode != Mode::Manual || millis() - lastMs < 20) return;
+  lastMs = millis();
+  joystickRaw += 0.4f * (analogRead(JOYSTICK_PIN) - joystickRaw);
+  // -100 (left) .. 0 (nobody touches it) .. 100 (right)
+  long stick = joystickRaw > joystickRest ? map(joystickRaw, joystickRest, 4095, 0, 100)
+                                          : map(joystickRaw, 0, joystickRest, -100, 0);
+  stick = constrain(stick, -100, 100);
+  if (abs(stick) < 8) stick = 0;  // small movements around the middle are ignored
+  if (joystickFlip != cfg.invert) stick = -stick;
+
+  float tilt;
+  if (joystickStep > 0) {
+    tilt = stepJoystick.update(stick / 100.0f, joystickStep, JOYSTICK_MAX_TILT);
+  } else {
+    // In tenths of a degree, because map() only works with whole numbers.
+    long limit = lroundf(JOYSTICK_MAX_TILT * 10);
+    tilt = map(stick, -100, 100, -limit, limit) / 10.0f;
+  }
+  setServo(cfg.servoCenter + tilt);
 }
 
 // ---------- Ultrasonic sensor (interrupt based, never blocks the loop) ----------
@@ -90,7 +150,10 @@ void onValidDistance(float cm) {
   sensorOk = true;
   distanceCm = distanceFilter.update(
       cm, mode == Mode::Calibrating ? max(cfg.medianWindow, 5) : cfg.medianWindow, cfg.filterAlpha);
-  if (mode == Mode::Pid) setServo(pid.update(cfg, distanceCm, dt));
+  if (mode == Mode::Pid) {
+    setServo(bangBang ? bangBangAngle(cfg, distanceCm, bangBangTilt)
+                      : pid.update(cfg, distanceCm, dt));
+  }
   if (mode == Mode::Calibrating) updateCalibration(true);
 }
 
@@ -193,11 +256,13 @@ void sendTelemetry() {
   Serial.printf(
       "{\"type\":\"telemetry\",\"distance\":%.2f,\"rawDistance\":%.2f,\"setpoint\":%.2f,"
       "\"angle\":%.1f,\"error\":%.2f,\"output\":%.2f,\"sensorOk\":%s,"
-      "\"pidEnabled\":%s,\"manualMode\":%s,\"calibrating\":%s}\n",
+      "\"pidEnabled\":%s,\"manualMode\":%s,\"calibrating\":%s,\"bangBang\":%s,\"joystick\":%s,"
+      "\"joystickStep\":%.1f}\n",
       distanceCm, rawDistance, cfg.setpoint, servoAngle,
       sensorOk ? cfg.setpoint - distanceCm : 0.0f, pid.output, boolText(sensorOk),
       boolText(mode == Mode::Pid), boolText(mode == Mode::Manual),
-      boolText(mode == Mode::Calibrating));
+      boolText(mode == Mode::Calibrating), boolText(mode == Mode::Pid && bangBang),
+      boolText(joystickOn), joystickOn ? joystickStep : 0.0f);
 }
 
 // ---------- Saved settings ----------
@@ -214,6 +279,7 @@ void loadConfig() {
 
 // ---------- Auto calibration ----------
 void startCalibration() {
+  bangBang = false;  // a successful calibration continues with the PID
   setMode(Mode::Calibrating);
   calibrationStartMs = millis();
   calibrator.start(cfg);
@@ -242,7 +308,8 @@ void updateCalibration(bool valid) {
 }
 
 // ---------- Commands ----------
-void applyConfig(const char *json) {
+// Returns false if the joystick was requested but is not connected.
+bool applyConfig(const char *json) {
   Config next = cfg;
   readValue(json, "setpoint", next.setpoint);
   readValue(json, "kp", next.kp);
@@ -269,11 +336,31 @@ void applyConfig(const char *json) {
   cfg = next;
   if (restartPid) pid.reset();
 
+  bool wasBangBang = bangBang;
+  bangBang = false;  // must be asked for in every config packet
+  readValue(json, "bangBang", bangBang);
+  readValue(json, "bangBangTilt", bangBangTilt);
+  if (bangBang != wasBangBang) pid.reset();
+
   bool manual = mode == Mode::Manual;
   bool pidOn = mode == Mode::Pid;
   readValue(json, "manualMode", manual);
   readValue(json, "pidEnabled", pidOn);
+
+  bool wantJoystick = false;  // like bangBang: must be asked for in every packet
+  readValue(json, "joystick", wantJoystick);
+  readValue(json, "joystickFlip", joystickFlip);
+  joystickStep = 0;
+  readValue(json, "joystickStep", joystickStep);
+  joystickStep = clampf(joystickStep, 0, JOYSTICK_MAX_TILT);
+  if (!joystickOn) stepJoystick = StepJoystick();  // start level
+  if (manual && wantJoystick && !joystickOn && !startJoystick()) {
+    setMode(Mode::Idle);
+    return false;
+  }
+  joystickOn = manual && wantJoystick;
   setMode(manual ? Mode::Manual : pidOn ? Mode::Pid : Mode::Idle);
+  return true;
 }
 
 void handleCommand(const char *json, size_t length) {
@@ -287,8 +374,8 @@ void handleCommand(const char *json, size_t length) {
     setMode(Mode::Idle);
     sendAck(true, "stopped");
   } else if (isType(json, "config")) {
-    applyConfig(json);
-    sendAck(true, "config applied");
+    bool ok = applyConfig(json);
+    sendAck(ok, ok ? "config applied" : "joystick not connected");
   } else if (isType(json, "calibrate")) {
     startCalibration();
     sendAck(true, "calibrating");
@@ -352,6 +439,7 @@ void loop() {
 
   updateSerial();
   updateSensor();
+  updateJoystick();
   if (mode == Mode::Calibrating && !sensorOk) updateCalibration(false);
 
   if (millis() - lastTelemetryMs >= TELEMETRY_MS) {

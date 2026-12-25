@@ -91,6 +91,32 @@ class DistanceFilter {
   int count_ = 0, next_ = 0;
 };
 
+// Bang-bang: only looks at which side of the target the ball is on and always
+// tilts by the same amount. No output in between.
+inline float bangBangAngle(const Config &c, float distance, float tilt) {
+  float side = c.setpoint > distance ? 1.0f : -1.0f;
+  if (c.invert) side = -side;
+  tilt = clampf(tilt, 0, c.maxDeviation);
+  return clampf(c.servoCenter + side * tilt, c.servoMin, c.servoMax);
+}
+
+// Joystick 2: every push of the stick moves the beam by one step, and it stays
+// there. The stick must come back to the middle before the next step.
+struct StepJoystick {
+  float tilt = 0;     // degrees from the balanced angle
+  bool ready = true;  // the stick was in the middle since the last step
+
+  // stick: -1 (left) .. 1 (right)
+  float update(float stick, float step, float maxTilt) {
+    if (ready && fabsf(stick) > 0.6f) {
+      tilt = clampf(tilt + (stick > 0 ? step : -step), -maxTilt, maxTilt);
+      ready = false;
+    }
+    if (fabsf(stick) < 0.3f) ready = true;
+    return tilt;
+  }
+};
+
 class PidController {
  public:
   float error = 0, output = 0;
